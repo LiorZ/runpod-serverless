@@ -24,6 +24,8 @@ If you simply want to use our models via an API, quick deploy is avaialble via t
 
 - `Dockerfile`: Used to create the Docker image for the serverless function.
 - `infer.py`: The main script that handles the transcription process, placed inside the Docker image.
+- `transcribe.py`: Command-line script that transcribes a local audio file, placed inside the Docker image.
+- `docker-compose.yml`: Runs `transcribe.py` on your own machine, see [Running locally](#running-locally).
 
 ## Setting up your inference endpoint
 
@@ -143,6 +145,37 @@ To build and use your own Docker image instead of the pre-built one:
    ```
 
 4. In the RunPod endpoint configuration, set the container image to `<your-dockerhub-username>/whisper-runpod-serverless:latest`.
+
+## Running locally
+
+You can transcribe audio files on your own machine, without a RunPod account.
+
+Prerequisites: an NVIDIA GPU with its driver, the NVIDIA Container Toolkit, and Docker Compose.
+
+1. Build the image from the repository root (the first build is slow and the image is large):
+   ```
+   docker compose build
+   ```
+
+2. Transcribe a file, setting `AUDIO_DIR` to the directory that contains it:
+   ```
+   AUDIO_DIR=~/Recordings docker compose run --rm transcribe talk.mp3 --language en
+   ```
+
+3. To save the transcript to a file, add `-T`, which keeps logs out of the redirected file:
+   ```
+   AUDIO_DIR=~/Recordings docker compose run --rm -T transcribe talk.mp3 --language en > talk.txt
+   ```
+
+`--language` is required and selects the model. All of these models are bundled in the image:
+
+| Language | `--language` | Model |
+|----------|--------------|-------|
+| English  | `en`         | OpenAI's `large-v3-turbo` |
+| Hebrew   | `he`         | `ivrit-ai/whisper-large-v3-turbo-ct2` |
+| Yiddish  | `yi`         | `ivrit-ai/yi-whisper-large-v3-turbo-ct2` |
+
+The file path is relative to `AUDIO_DIR`. A relative `AUDIO_DIR` is resolved against the directory of `docker-compose.yml`, not your current directory. If `AUDIO_DIR` is not set, it defaults to the repository directory.
 
 ## Contributing
 

@@ -1,0 +1,21 @@
+# Transcribes local audio files on this machine's GPU; see "Running locally" in README.md.
+services:
+  transcribe:
+    build: .
+    image: whisper-runpod-serverless
+    entrypoint: ["python", "-u", "/transcribe.py"]
+    working_dir: /audio
+    volumes:
+      - type: bind
+        source: ${AUDIO_DIR:-.}
+        target: /audio
+        read_only: true
+        bind:
+          create_host_path: false
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

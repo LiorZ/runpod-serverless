@@ -24,6 +24,7 @@ RUN python3 -c 'from speechbrain.inference.speaker import EncoderClassifier; Enc
 
 # Add your file
 ADD infer.py .
+ADD transcribe.py .
 
 # Call your file when your container starts
 CMD [ "python", "-u", "/infer.py" ]

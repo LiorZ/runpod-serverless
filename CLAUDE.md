@@ -5,6 +5,8 @@ RunPod serverless deployment for [ivrit.ai](https://ivrit.ai) speech-to-text. Wr
 ## Key Files
 
 - `infer.py` — RunPod handler: loads models via `ivrit.load_model()`, transcribes audio (streaming or batch), supports diarization.
+- `transcribe.py` — Local CLI: transcribes one audio file with the model for `--language` (`en`, `he`, `yi`); no RunPod dependency.
+- `docker-compose.yml` — Runs `transcribe.py` locally with GPU access and `AUDIO_DIR` mounted read-only.
 - `Dockerfile` — Builds the container image: PyTorch base, ffmpeg, `ivrit[all]`, pre-downloaded models.
 - `test_input.json` — Sample RunPod job input for local testing.
 
